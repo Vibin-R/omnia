@@ -1,0 +1,75 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { signIn } from "@/auth";
+import { createFolder, ensureRootFolder, getFile, isDriveId, pathFromRoot, serviceEmail, serviceToken, trashFile } from "@/lib/drive";
+import { getDriveAccount, saveFolderId, userToken } from "@/lib/drive-account";
+import { requireUser } from "@/lib/session";
+
+export async function connectDrive() {
+  await requireUser();
+  await signIn(
+    "google",
+    { redirectTo: "/documents" },
+    { scope: "openid email profile https://www.googleapis.com/auth/drive.file", access_type: "offline", prompt: "consent" },
+  );
+}
+
+const back = (folder: string, error?: string) =>
+  `/documents?folder=${encodeURIComponent(folder)}${error ? `&error=${encodeURIComponent(error)}` : ""}`;
+
+export async function setupFolder() {
+  const { email } = await requireUser();
+  const token = await userToken(email);
+  if (!token) redirect("/documents");
+  let error = "";
+  try {
+    await saveFolderId(email, await ensureRootFolder(token, await serviceEmail()));
+  } catch (err) {
+    error = err instanceof Error ? err.message : "Could not create the folder";
+  }
+  revalidatePath("/documents");
+  redirect(error ? `/documents?error=${encodeURIComponent(error)}` : "/documents");
+}
+
+/** The user's token and root folder, only if `id` really is inside that folder. */
+async function inside(id: string) {
+  const { email } = await requireUser();
+  const [account, token] = await Promise.all([getDriveAccount(email), userToken(email)]);
+  if (!account?.folderId || !token) redirect("/documents");
+  if (!(await pathFromRoot(await serviceToken(), id, account.folderId))) redirect("/documents");
+  return { token, rootId: account.folderId };
+}
+
+export async function newFolder(form: FormData) {
+  const parent = z.string().refine(isDriveId).parse(form.get("folder"));
+  const name = z.string().trim().min(1).max(100).parse(form.get("name"));
+  const { token } = await inside(parent);
+  let error = "";
+  try {
+    await createFolder(token, name, parent);
+  } catch {
+    error = "Folders can only be added inside folders that Omnia created.";
+  }
+  revalidatePath("/documents");
+  redirect(back(parent, error));
+}
+
+export async function removeFile(form: FormData) {
+  const folder = z.string().refine(isDriveId).parse(form.get("folder"));
+  const id = z.string().refine(isDriveId).parse(form.get("id"));
+  const { token, rootId } = await inside(id);
+  let error = "";
+  try {
+    // Only files uploaded through Omnia, never the root folder itself.
+    const file = await getFile(token, id);
+    if (id !== rootId && file.properties?.omnia === "1") await trashFile(token, id);
+    else error = "Delete this one from Google Drive.";
+  } catch {
+    error = "Delete this one from Google Drive.";
+  }
+  revalidatePath("/documents");
+  redirect(back(folder, error));
+}

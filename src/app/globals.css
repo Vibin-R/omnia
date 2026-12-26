@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --color-canvas: #f4f4f5;
+  --color-surface: #ffffff;
+  --color-ink: #141414;
+  --color-muted: #9a9ca3;
+  --color-line: #ececee;
+  --color-lime: #8cc63f;
+  --color-lime-soft: #b5da5a;
+  --color-lime-deep: #5f9e32;
+  --color-sun: #f7ef4a;
+  --color-tangerine: #ffa552;
+}
+
+/* Dark theme: the same names with new values, so components need no dark: classes. */
+:root {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #101113;
+  --color-surface: #1a1b1e;
+  --color-ink: #ececee;
+  --color-muted: #8b8e96;
+  --color-line: #2a2c31;
+  --color-lime-deep: #a6d24a;
+}
+
+body {
+  @apply bg-canvas text-ink antialiased;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-surface p-4;
+  }
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-ink px-3.5 py-2 text-sm font-semibold text-surface transition hover:bg-ink/80;
+  }
+  .btn-light {
+    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-canvas;
+  }
+  .input {
+    @apply w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm outline-none transition focus:border-lime focus:ring-2 focus:ring-lime/20;
+  }
+  /* Floating panel for the dropdown and calendar. */
+  .popover {
+    @apply absolute top-full left-0 z-30 mt-0 rounded-xl border border-line bg-surface p-1.5 text-ink shadow-xl;
+    animation: pop-in 0.14s ease-out;
+  }
+  .dialog {
+    @apply m-auto w-[min(24rem,calc(100vw-2rem))] rounded-2xl border border-line bg-surface text-ink shadow-2xl;
+    animation: pop-in 0.16s ease-out;
+  }
+  .dialog::backdrop {
+    background: rgb(0 0 0 / 0.45);
+  }
+  /* Checkbox in the app's own colours. */
+  .check {
+    @apply grid h-[18px] w-[18px] shrink-0 cursor-pointer appearance-none place-content-center rounded-md border border-line bg-surface outline-none checked:border-lime checked:bg-lime focus-visible:ring-2 focus-visible:ring-lime/30;
+  }
+  .check:checked::after {
+    content: "";
+    width: 5px;
+    height: 9px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    translate: 0 -1px;
+    rotate: 45deg;
+  }
+  /* Disclosure rows use our chevron, not the browser triangle. */
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  /* The diagonal hatching on filled bars. */
+  .hatch {
+    background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.28) 0 2px, transparent 2px 6px);
+  }
+}
+
+/* Everything eases between states. In the base layer so a utility class can still override it. */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-property: color, background-color, border-color, outline-color, box-shadow, opacity, transform, width, height;
+    transition-duration: 220ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+/* Each page fades up as it opens. */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+main {
+  animation: page-in 0.3s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation: none !important;
+  }
+}
