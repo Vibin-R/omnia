@@ -13,7 +13,8 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Omnia", statusBarStyle: "default" },
 };
 
-export const viewport: Viewport = { themeColor: "#f4f4f5" };
+// "cover" lets the bottom menu sit correctly above the home indicator on phones.
+export const viewport: Viewport = { themeColor: "#f4f4f5", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

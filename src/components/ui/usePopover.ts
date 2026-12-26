@@ -31,7 +31,9 @@ export function usePopover() {
     const anchor = trigger.current;
     if (!open || !el || !anchor) return;
     const a = anchor.getBoundingClientRect();
-    const above = a.bottom + el.offsetHeight + 8 > window.innerHeight && a.top > el.offsetHeight + 8;
+    // The phone menu covers the bottom of the screen.
+    const floor = window.innerHeight - (window.innerWidth < 768 ? 64 : 0);
+    const above = a.bottom + el.offsetHeight + 8 > floor && a.top > el.offsetHeight + 8;
     el.style.top = above ? "auto" : "calc(100% + 4px)";
     el.style.bottom = above ? "calc(100% + 4px)" : "auto";
     const overflow = a.left + el.offsetWidth - (document.documentElement.clientWidth - 8);

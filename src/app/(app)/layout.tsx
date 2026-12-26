@@ -1,8 +1,10 @@
 import { DialogProvider } from "@/components/ui/Dialog";
-import { Plus, Search } from "lucide-react";
+import { LogOut, Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { Greeting } from "@/components/Greeting";
 import { Sidebar } from "@/components/Sidebar";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { signOutAction } from "@/lib/actions";
 import { requireUser } from "@/lib/session";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -12,15 +14,24 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <DialogProvider>
     <div className="flex min-h-screen">
       <Sidebar />
-      <div className="min-w-0 flex-1 p-3 md:p-4">
-        <header className="mb-3 flex flex-wrap items-center gap-2">
+      <div className="page-area min-w-0 flex-1 p-3 md:p-4">
+        <header className="mb-3 flex flex-wrap items-center gap-2 max-md:[&>p]:w-[calc(100%-5.75rem)]">
           <Greeting name={user.name} />
-          <form action="/records" className="relative w-full min-w-0 flex-1 sm:w-64 sm:flex-none">
+          {/* The sidebar holds these on larger screens. */}
+          <div className="flex gap-1.5 md:hidden">
+            <ThemeToggle labelClass="sr-only" className="btn-light h-10 w-10 p-0" />
+            <form action={signOutAction}>
+              <button aria-label="Sign out" title="Sign out" className="btn-light h-10 w-10 p-0">
+                <LogOut size={17} />
+              </button>
+            </form>
+          </div>
+          <form action="/records" className="relative min-w-0 flex-1 md:w-64 md:flex-none">
             <Search size={15} className="absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
             <input name="q" placeholder="Quick search" aria-label="Search records" className="input pl-9" />
           </form>
-          <Link href="/records" className="btn">
-            <Plus size={15} /> Add record
+          <Link href="/records" aria-label="Add record" className="btn max-sm:h-10 max-sm:w-10 max-sm:p-0">
+            <Plus size={17} /> <span className="max-sm:hidden">Add record</span>
           </Link>
         </header>
         {children}
