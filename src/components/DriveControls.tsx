@@ -22,7 +22,7 @@ export function UploadButton({ folder }: { folder: string }) {
       body.set("file", file);
       const res = await fetch("/api/drive/upload", { method: "POST", body }).catch(() => null);
       if (!res?.ok) {
-        setError((await res?.json().catch(() => null))?.message ?? "Upload failed");
+        setError((await res?.json().catch(() => null))?.message ?? (res?.status === 413 ? "That file is too large to upload here. Add it in Google Drive instead." : "Upload failed"));
         break;
       }
     }

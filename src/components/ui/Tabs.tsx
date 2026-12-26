@@ -6,7 +6,7 @@ export function Tabs({ tabs }: { tabs: { id: string; label: string; count: numbe
   const [active, setActive] = useState(tabs.find((t) => t.count > 0)?.id ?? tabs[0].id);
   return (
     <div className="space-y-3">
-      <div role="tablist" className="flex gap-1 overflow-x-auto rounded-xl border border-line bg-surface p-1">
+      <div role="tablist" className="flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1">
         {tabs.map((t) => (
           <button
             key={t.id}

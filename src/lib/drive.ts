@@ -50,12 +50,19 @@ async function requestToken(params: Record<string, string>) {
 
 // --- service account ---------------------------------------------------------
 
-export const hasServiceAccount = () => Boolean(process.env.GOOGLE_SERVICE_ACCOUNT_FILE);
+export const hasServiceAccount = () => Boolean(process.env.GOOGLE_SERVICE_ACCOUNT_KEY || process.env.GOOGLE_SERVICE_ACCOUNT_FILE);
 
+/** From GOOGLE_SERVICE_ACCOUNT_KEY (base64 of the JSON, for hosts without files) or else the file. */
 async function serviceKey() {
-  const file = process.env.GOOGLE_SERVICE_ACCOUNT_FILE;
-  if (!file) throw new DriveError("GOOGLE_SERVICE_ACCOUNT_FILE is not set", 500);
-  return JSON.parse(await readFile(/* turbopackIgnore: true */ file, "utf8")) as { client_email: string; private_key: string };
+  const { GOOGLE_SERVICE_ACCOUNT_KEY: encoded, GOOGLE_SERVICE_ACCOUNT_FILE: file } = process.env;
+  if (!encoded && !file) throw new DriveError("The Google service account key is not set", 500);
+  const json = encoded ? Buffer.from(encoded, "base64").toString("utf8") : await readFile(/* turbopackIgnore: true */ file!, "utf8");
+  try {
+    return JSON.parse(json) as { client_email: string; private_key: string };
+  } catch {
+    // Never include the parser's message: it can quote part of the key.
+    throw new DriveError("The Google service account key is not valid", 500);
+  }
 }
 
 export const serviceEmail = async () => (await serviceKey()).client_email;

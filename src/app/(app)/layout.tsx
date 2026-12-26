@@ -15,7 +15,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="flex min-h-screen">
       <Sidebar />
       <div className="page-area min-w-0 flex-1 p-3 md:p-4">
-        <header className="mb-3 flex flex-wrap items-center gap-2 max-md:[&>p]:w-[calc(100%-5.75rem)]">
+        <header className="mb-3 flex flex-wrap items-center gap-2 max-md:[&>p]:w-[calc(100%-6.25rem)]">
           <Greeting name={user.name} />
           {/* The sidebar holds these on larger screens. */}
           <div className="flex gap-1.5 md:hidden">

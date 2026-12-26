@@ -58,6 +58,18 @@ While the Google app is in "Testing", the Drive connection expires every 7 days;
 
 Nothing private is cached on the device. Without a connection the app only shows an offline notice (`public/sw.js`).
 
+## Deploy to Vercel
+
+1. Push the project to a private GitHub repository and import it at https://vercel.com/new.
+2. Encode the service account key and copy it (PowerShell):
+   `[Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\keys\omnia-service-account.json")) | Set-Clipboard`
+3. In **Settings** > **Environment Variables** add `MONGODB_URI`, `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `ALLOWED_EMAILS` and `GOOGLE_SERVICE_ACCOUNT_KEY`. Mark the secrets **Sensitive**.
+4. In MongoDB Atlas > **Network Access**, allow Vercel to connect (`0.0.0.0/0`, with a strong database password).
+5. In Google Cloud add the origin `https://your-app.vercel.app` and the redirect URI `https://your-app.vercel.app/api/auth/callback/google`.
+6. Redeploy.
+
+Uploads are limited to 4 MB on Vercel. Add larger files in Google Drive.
+
 ## Security
 
 - Only verified Google accounts listed in `ALLOWED_EMAILS` can sign in; every page and action checks again.

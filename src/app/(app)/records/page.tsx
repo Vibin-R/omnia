@@ -35,7 +35,7 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
   return (
     <main className="space-y-3">
       <h1 className="text-xl font-bold">Records</h1>
-      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-3 xl:grid-cols-3">
         <li>
           <Link href="/records/work" className="card group flex h-full flex-col hover:-translate-y-0.5 hover:border-lime hover:shadow-md">
             <div className="flex items-start justify-between">
@@ -45,7 +45,7 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
               <ArrowRight size={16} className="text-muted group-hover:translate-x-1 group-hover:text-ink" />
             </div>
             <h2 className="mt-4 text-base font-bold">Work</h2>
-            <p className="text-xs text-muted">Companies you have worked at and what you did there</p>
+            <p className="text-xs text-muted max-sm:hidden">Companies you have worked at and what you did there</p>
             <p className="mt-4 text-sm">
               <b className="text-2xl">{companyCount}</b> <span className="text-muted">compan{companyCount === 1 ? "y" : "ies"}</span>
             </p>
@@ -61,7 +61,7 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
                   <ArrowRight size={16} className="text-muted group-hover:translate-x-1 group-hover:text-ink" />
                 </div>
                 <h2 className="mt-4 text-base font-bold">{s.name}</h2>
-                <p className="text-xs text-muted">{s.description}</p>
+                <p className="text-xs text-muted max-sm:hidden">{s.description}</p>
                 <p className="mt-4 text-sm">
                   <b className="text-2xl">{count}</b> <span className="text-muted">record{count === 1 ? "" : "s"}</span>
                 </p>

@@ -53,7 +53,7 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
   const { folder, q = "", error } = await searchParams;
 
   if (!hasServiceAccount()) {
-    return <Step title="Drive is not set up yet" text="Create a Google service account and set GOOGLE_SERVICE_ACCOUNT_FILE in .env.local. The steps are in the README." />;
+    return <Step title="Drive is not set up yet" text="Create a Google service account and set GOOGLE_SERVICE_ACCOUNT_FILE (or GOOGLE_SERVICE_ACCOUNT_KEY). The steps are in the README." />;
   }
   const account = await getDriveAccount(user.email);
   if (!account?.refreshToken) {
