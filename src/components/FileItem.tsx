@@ -3,6 +3,7 @@
 import { Download, EllipsisVertical, ExternalLink, File, FileText, Folder, Image as ImageIcon, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { FilePreview } from "@/components/FilePreview";
 import { useDialog } from "@/components/ui/Dialog";
 import { PendingMark } from "@/components/ui/PendingMark";
 import { Spinner } from "@/components/ui/Spinner";
@@ -17,6 +18,8 @@ type Props = {
   isFolder: boolean;
   /** Size or "Folder", and the date: formatted on the server. */
   meta: string;
+  size: string;
+  added?: string;
   driveLink?: string;
   /** Only things Omnia uploaded can be deleted from here. */
   deletable: boolean;
@@ -35,7 +38,8 @@ function FileIcon({ type, isFolder }: { type: string; isFolder: boolean }) {
 }
 
 /** One row or card in Documents. */
-export function FileItem({ id, name, type, isFolder, meta, driveLink, deletable, folder }: Props) {
+export function FileItem({ id, name, type, isFolder, meta, size, added, driveLink, deletable, folder }: Props) {
+  const [previewing, setPreviewing] = useState(false);
   const editing = useRenaming() === id;
   const [saving, startSaving] = useTransition();
   const [newName, setNewName] = useState("");
@@ -91,11 +95,12 @@ export function FileItem({ id, name, type, isFolder, meta, driveLink, deletable,
           {body}
         </Link>
       ) : (
-        <a href={href} target="_blank" rel="noreferrer" className={open}>
+        <button type="button" aria-haspopup="dialog" onClick={() => setPreviewing(true)} className={`${open} cursor-pointer text-left`}>
           {body}
-        </a>
+        </button>
       )}
       <Menu id={id} name={name} isFolder={isFolder} href={href} driveLink={driveLink} deletable={deletable} folder={folder} />
+      {previewing && <FilePreview file={{ id, name: shown, type, size, added }} onClose={() => setPreviewing(false)} />}
     </li>
   );
 }

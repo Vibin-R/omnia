@@ -74,6 +74,31 @@ body {
   .dialog::backdrop {
     background: rgb(0 0 0 / 0.45);
   }
+  /* A panel over the right three quarters; on phones a sheet from the bottom. */
+  .drawer {
+    @apply fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-dvh w-[75vw] max-w-full min-w-[36rem] overflow-hidden rounded-l-2xl border-l border-line bg-surface p-0 text-ink shadow-2xl;
+    animation: drawer-side 0.22s ease-out;
+  }
+  .drawer::backdrop {
+    background: rgb(0 0 0 / 0.45);
+  }
+  .drawer[data-closing] {
+    animation: drawer-side 0.18s ease-in reverse forwards;
+  }
+  @media (width < 48rem) {
+    .drawer {
+      @apply top-auto bottom-0 left-0 w-full max-w-full min-w-0 rounded-t-2xl rounded-bl-none border-t border-l-0;
+      height: var(--sheet, 60dvh);
+      padding-bottom: env(safe-area-inset-bottom);
+      animation-name: drawer-up;
+    }
+    .drawer[data-closing] {
+      animation-name: drawer-up;
+    }
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
   /* Checkbox in the app's own colours. */
   .check {
     @apply grid h-[18px] w-[18px] shrink-0 cursor-pointer appearance-none place-content-center rounded-md border border-line bg-surface outline-none checked:border-lime checked:bg-lime focus-visible:ring-2 focus-visible:ring-lime/30;
@@ -154,6 +179,16 @@ button:disabled {
 }
 
 /* Each page fades up as it opens. */
+@keyframes drawer-side {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes drawer-up {
+  from {
+    transform: translateY(100%);
+  }
+}
 @keyframes page-in {
   from {
     opacity: 0;

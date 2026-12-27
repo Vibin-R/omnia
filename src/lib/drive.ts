@@ -10,13 +10,14 @@ const API = "https://www.googleapis.com/drive/v3";
 const UPLOAD = "https://www.googleapis.com/upload/drive/v3/files";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 export const FOLDER_TYPE = "application/vnd.google-apps.folder";
-const FIELDS = "id,name,mimeType,size,modifiedTime,parents,webViewLink,properties,trashed";
+const FIELDS = "id,name,mimeType,size,createdTime,modifiedTime,parents,webViewLink,properties,trashed";
 
 export type DriveFile = {
   id: string;
   name: string;
   mimeType: string;
   size?: string;
+  createdTime?: string;
   modifiedTime?: string;
   parents?: string[];
   webViewLink?: string;

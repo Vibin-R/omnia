@@ -160,6 +160,8 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
                 type={f.mimeType}
                 isFolder={isFolder}
                 meta={[isFolder ? "Folder" : size(f.size), f.modifiedTime && formatDate(new Date(f.modifiedTime))].filter(Boolean).join(" · ")}
+                size={size(f.size)}
+                added={f.createdTime}
                 driveLink={f.webViewLink}
                 deletable={f.properties?.omnia === "1"}
                 folder={current}
