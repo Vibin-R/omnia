@@ -16,6 +16,9 @@ export async function getDriveAccount(owner: string) {
   return DriveAccount.findOne({ owner }).lean();
 }
 
+/** Call after any change to the Drive folder, so cached listings are no longer used. */
+export const bumpListing = (owner: string) => DriveAccount.updateOne({ owner }, { $inc: { listingVersion: 1 } });
+
 export const saveFolderId = (owner: string, folderId: string) => DriveAccount.updateOne({ owner }, { $set: { folderId } });
 
 /** A short-lived token for the user's own Drive, or null when they need to connect again. */

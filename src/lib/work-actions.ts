@@ -124,8 +124,10 @@ export async function saveRole(form: FormData) {
       { $set: { "roles.$.title": input.title, "roles.$.from": input.from, "roles.$.details": input.details } },
     );
   } else {
-    await Company.updateOne(filter, { $push: { roles: input } });
-    await Activity.create({ owner, type: "record", title: input.title, detail: "Role added" });
+    await Promise.all([
+      Company.updateOne(filter, { $push: { roles: input } }),
+      Activity.create({ owner, type: "record", title: input.title, detail: "Role added" }),
+    ]);
   }
   refresh();
 }

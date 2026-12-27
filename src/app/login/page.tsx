@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/ui/SubmitButton";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { signInWithGoogle } from "@/lib/actions";
@@ -19,7 +20,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </p>
         )}
         <form action={signInWithGoogle} className="mt-6">
-          <button className="btn w-full py-2.5">
+          <SubmitButton className="btn w-full py-2.5">
             <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden>
               <path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.8h3.6c2.1-2 3.3-4.8 3.3-8.2z" />
               <path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.6l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1a6.5 6.5 0 0 1-6.1-4.5H2.2V17A11 11 0 0 0 12 23z" />
@@ -27,7 +28,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               <path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.2 7l3.7 2.9A6.5 6.5 0 0 1 12 5.4z" />
             </svg>
             Continue with Google
-          </button>
+          </SubmitButton>
         </form>
         <p className="mt-4 text-xs text-muted">Only approved accounts can sign in.</p>
       </div>

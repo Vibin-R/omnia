@@ -1,6 +1,10 @@
+import { SubmitButton } from "@/components/ui/SubmitButton";
 import { DialogProvider } from "@/components/ui/Dialog";
-import { LogOut, Plus, Search } from "lucide-react";
+import { LogOut, Plus } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from "react";
+import { QuickSearch } from "@/components/QuickSearch";
+import { Haptics } from "@/components/Haptics";
 import { Greeting } from "@/components/Greeting";
 import { Sidebar } from "@/components/Sidebar";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -12,6 +16,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <DialogProvider>
+    <Haptics />
     <div className="flex min-h-screen">
       <Sidebar />
       <div className="page-area min-w-0 flex-1 p-3 md:p-4">
@@ -21,15 +26,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <div className="flex gap-1.5 md:hidden">
             <ThemeToggle labelClass="sr-only" className="btn-light h-10 w-10 p-0" />
             <form action={signOutAction}>
-              <button aria-label="Sign out" title="Sign out" className="btn-light h-10 w-10 p-0">
+              <SubmitButton aria-label="Sign out" title="Sign out" className="btn-light h-10 w-10 p-0">
                 <LogOut size={17} />
-              </button>
+              </SubmitButton>
             </form>
           </div>
-          <form action="/records" className="relative min-w-0 flex-1 md:w-64 md:flex-none">
-            <Search size={15} className="absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
-            <input name="q" placeholder="Quick search" aria-label="Search records" className="input pl-9" />
-          </form>
+          <Suspense fallback={<div className="input min-w-0 flex-1 md:w-64 md:flex-none">&nbsp;</div>}>
+            <QuickSearch />
+          </Suspense>
           <Link href="/records" aria-label="Add record" className="btn max-sm:h-10 max-sm:w-10 max-sm:p-0">
             <Plus size={17} /> <span className="max-sm:hidden">Add record</span>
           </Link>

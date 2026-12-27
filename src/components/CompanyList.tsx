@@ -1,3 +1,4 @@
+import { PendingMark } from "@/components/ui/PendingMark";
 import { ArrowRight, Briefcase } from "lucide-react";
 import Link from "next/link";
 import { type CompanyView, period } from "@/lib/work";
@@ -7,7 +8,8 @@ export function CompanyList({ companies }: { companies: CompanyView[] }) {
     <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
       {companies.map((c) => (
         <li key={c.id}>
-          <Link href={`/records/work/${c.id}`} className="card group flex h-full flex-col hover:-translate-y-0.5 hover:border-lime hover:shadow-md">
+          <Link href={`/records/work/${c.id}`} className="card group flex h-full flex-col hover:-translate-y-0.5 hover:border-lime hover:shadow-md has-data-pending:border-lime has-data-pending:bg-lime/5">
+            <PendingMark />
             <div className="flex items-start justify-between">
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-lime/15 text-lime-deep">
                 <Briefcase size={19} />

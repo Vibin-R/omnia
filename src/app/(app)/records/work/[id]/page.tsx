@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/ui/SubmitButton";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,15 +8,20 @@ import { EditPanel } from "@/components/EditPanel";
 import { Tabs } from "@/components/ui/Tabs";
 import { WorkPanel } from "@/components/WorkPanels";
 import { RoleHistory } from "@/components/RoleHistory";
+import { matcher } from "@/lib/match";
 import { requireUser } from "@/lib/session";
 import { getCompany, period } from "@/lib/work";
 import { deleteCompany, updateCompany } from "@/lib/work-actions";
 import { WORK_SECTIONS } from "@/lib/work-sections";
 
-export default async function CompanyPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function CompanyPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ q?: string }> }) {
   const user = await requireUser();
   const company = await getCompany(user.email, (await params).id);
   if (!company) notFound();
+  const { q = "" } = await searchParams;
+  const matches = matcher(q);
+  const roles = company.roles.filter((r) => matches(r.title, r.details));
+  const found = company.items.filter((i) => matches(i.title, i.details, ...Object.values(i.fields), ...i.subItems.flatMap((s) => [s.title, s.details])));
   const summary = [company.roles[0]?.title, company.location, period(company)].filter(Boolean).join(" · ");
 
   return (
@@ -45,18 +51,25 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
           <input type="hidden" name="company" value={company.id} />
           <CompanyFields company={company} />
           <div className="col-span-full flex justify-end">
-            <button className="btn">Save changes</button>
+            <SubmitButton className="btn">Save changes</SubmitButton>
           </div>
         </form>
       </EditPanel>
 
       {company.details && <p className="card text-sm break-words whitespace-pre-wrap text-ink/70">{company.details}</p>}
 
-      <RoleHistory company={company} />
+      {q && (
+        <p className="text-sm">
+          {roles.length + found.length === 0 ? "Nothing matches" : `Showing ${roles.length + found.length} matching`} “{q}”.
+        </p>
+      )}
+
+      <RoleHistory company={company} shown={roles.map((r) => r.id)} />
 
       <Tabs
+        query={q}
         tabs={WORK_SECTIONS.map((section) => {
-          const items = company.items.filter((i) => i.kind === section.kind);
+          const items = found.filter((i) => i.kind === section.kind);
           return { id: section.kind, label: section.tab, count: items.length, panel: <WorkPanel company={company.id} section={section} items={items} /> };
         })}
       />

@@ -48,8 +48,7 @@ const refresh = () => revalidatePath("/", "layout");
 export async function createGoal(form: FormData) {
   const owner = await context();
   const data = goalInput.parse(Object.fromEntries(form));
-  await Goal.create({ ...data, owner });
-  await Activity.create({ owner, type: "goal", title: data.title, detail: "Goal created" });
+  await Promise.all([Goal.create({ ...data, owner }), Activity.create({ owner, type: "goal", title: data.title, detail: "Goal created" })]);
   refresh();
 }
 
@@ -88,8 +87,10 @@ export async function createRecord(form: FormData) {
     if (value) fields[name] = value;
   }
 
-  await Entry.create({ ...data, category, fields, owner });
-  await Activity.create({ owner, type: "record", title: data.title, detail: `${category} added` });
+  await Promise.all([
+    Entry.create({ ...data, category, fields, owner }),
+    Activity.create({ owner, type: "record", title: data.title, detail: `${category} added` }),
+  ]);
   refresh();
 }
 

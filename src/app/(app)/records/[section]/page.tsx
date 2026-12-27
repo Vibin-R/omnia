@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/ui/SubmitButton";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,11 +11,12 @@ import { getRecords } from "@/lib/data";
 import { findSection } from "@/lib/sections";
 import { requireUser } from "@/lib/session";
 
-export default async function SectionPage({ params }: { params: Promise<{ section: string }> }) {
+export default async function SectionPage({ params, searchParams }: { params: Promise<{ section: string }>; searchParams: Promise<{ q?: string }> }) {
   const user = await requireUser();
   const section = findSection((await params).section);
   if (!section) notFound();
-  const records = await getRecords(user.email, { categories: section.categories });
+  const { q = "" } = await searchParams;
+  const records = await getRecords(user.email, { categories: section.categories, query: q });
 
   return (
     <main className="space-y-3">
@@ -57,11 +59,11 @@ export default async function SectionPage({ params }: { params: Promise<{ sectio
         </label>
         <div className="col-span-full flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs text-muted">Do not store passwords or ID numbers yet: field encryption is not built.</p>
-          <button className="btn">Save</button>
+          <SubmitButton className="btn">Save</SubmitButton>
         </div>
       </form>
 
-      {records.length === 0 && <p className="card text-sm text-muted">Nothing here yet. Add your first one above.</p>}
+      {records.length === 0 && <p className="card text-sm text-muted">{q ? `No records match “${q}”.` : "Nothing here yet. Add your first one above."}</p>}
       <RecordList records={records} />
     </main>
   );

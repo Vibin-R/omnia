@@ -46,6 +46,8 @@ const driveAccountSchema = new Schema(
     owner: { type: String, required: true, unique: true },
     refreshToken: String,
     folderId: String,
+    /** Bumped by every change made through Omnia; part of the listing cache key. */
+    listingVersion: { type: Number, default: 0 },
   },
   { timestamps: true },
 );

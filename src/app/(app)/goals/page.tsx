@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/ui/SubmitButton";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { GoalBar } from "@/components/GoalBar";
 import { DateField } from "@/components/ui/DateField";
@@ -6,13 +7,16 @@ import { createGoal, deleteGoal, logProgress } from "@/lib/actions";
 import { GOAL_CATEGORIES } from "@/lib/constants";
 import { getGoals } from "@/lib/data";
 import { formatDate, formatNumber } from "@/lib/format";
+import { matcher } from "@/lib/match";
 import { requireUser } from "@/lib/session";
 
 const BADGE = { active: "bg-lime/15 text-lime-deep", completed: "bg-sun/50", overdue: "bg-tangerine/20" };
 
-export default async function GoalsPage() {
+export default async function GoalsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const user = await requireUser();
-  const goals = await getGoals(user.email);
+  const { q = "" } = await searchParams;
+  const matches = matcher(q);
+  const goals = (await getGoals(user.email)).filter((g) => matches(g.title, g.category, g.unit, g.status));
 
   return (
     <main className="space-y-3">
@@ -33,10 +37,10 @@ export default async function GoalsPage() {
           <input name="unit" maxLength={20} placeholder="books, km, ₹" className="input mt-1" />
         </label>
         <DateField label="Deadline" name="deadline" />
-        <button className="btn">Add goal</button>
+        <SubmitButton className="btn">Add goal</SubmitButton>
       </form>
 
-      {goals.length === 0 && <p className="card text-sm text-muted">No goals yet. Add your first one above.</p>}
+      {goals.length === 0 && <p className="card text-sm text-muted">{q ? `No goals match “${q}”.` : "No goals yet. Add your first one above."}</p>}
 
       <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {goals.map((g) => (
@@ -62,7 +66,7 @@ export default async function GoalsPage() {
               <form action={logProgress} className="flex flex-1 gap-2">
                 <input type="hidden" name="id" value={g.id} />
                 <input key={g.current} name="current" type="number" min="0" step="any" required defaultValue={g.current} aria-label={`Current progress for ${g.title}`} className="input py-1.5" />
-                <button className="btn-light shrink-0">Update</button>
+                <SubmitButton className="btn-light shrink-0">Update</SubmitButton>
               </form>
               <form action={deleteGoal}>
                 <input type="hidden" name="id" value={g.id} />

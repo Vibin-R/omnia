@@ -1,7 +1,7 @@
 import { auth } from "@/auth";
 import { isAllowed } from "@/lib/allowed";
 import { DriveError, pathFromRoot, serviceToken, uploadFile } from "@/lib/drive";
-import { getDriveAccount, userToken } from "@/lib/drive-account";
+import { bumpListing, getDriveAccount, userToken } from "@/lib/drive-account";
 
 // Vercel refuses request bodies over about 4.5 MB.
 const MAX_MB = process.env.VERCEL ? 4 : 20;
@@ -32,7 +32,9 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error("Drive upload failed:", err);
     const hidden = err instanceof DriveError && [403, 404].includes(err.status);
+    await bumpListing(email); // part of it may have arrived
     return fail(hidden ? "Uploads only work in folders that Omnia created. Add this file in Google Drive instead." : "Upload failed", 502);
   }
+  await bumpListing(email);
   return Response.json({ ok: true }, { status: 201 });
 }

@@ -16,7 +16,7 @@ export type GoalView = {
 
 export async function getGoals(owner: string): Promise<GoalView[]> {
   await connectDb();
-  const goals = await Goal.find({ owner }).sort({ createdAt: -1 }).lean();
+  const goals = await Goal.find({ owner }).select("-history").sort({ createdAt: -1 }).batchSize(1000).lean();
   const now = Date.now();
   return goals.map((g) => {
     const percent = Math.min(100, Math.round((g.current / g.target) * 100));
@@ -45,7 +45,7 @@ export async function getRecords(owner: string, { query = "", categories }: { qu
     const match = new RegExp(escapeRegex(query.slice(0, 80)), "i");
     filter.$or = ["title", "details", "category", ...FIELD_NAMES.map((n) => `fields.${n}`)].map((key) => ({ [key]: match }));
   }
-  const records = await Entry.find(filter).sort({ createdAt: -1 }).limit(200).lean();
+  const records = await Entry.find(filter).sort({ createdAt: -1 }).limit(200).batchSize(200).lean();
   return records.map((r) => ({
     id: String(r._id),
     title: r.title,
@@ -71,14 +71,14 @@ export async function getDashboard(owner: string) {
   startOfWeek.setDate(startOfWeek.getDate() - 6);
   const soon = new Date(Date.now() + 90 * 86400_000);
 
-  const [goals, week, recent, expiring, byCategory, totalRecords] = await Promise.all([
+  const [goals, week, recent, expiring, byCategory] = await Promise.all([
     getGoals(owner),
-    Activity.find({ owner, at: { $gte: startOfWeek } }).lean(),
+    Activity.find({ owner, at: { $gte: startOfWeek } }).select("type at").batchSize(5000).lean(),
     Activity.find({ owner }).sort({ at: -1 }).limit(7).lean(),
     Entry.find({ owner, expiresAt: { $ne: null, $lte: soon } }).sort({ expiresAt: 1 }).limit(3).lean(),
     Entry.aggregate<{ _id: string; count: number }>([{ $match: { owner } }, { $group: { _id: "$category", count: { $sum: 1 } } }, { $sort: { count: -1 } }]),
-    Entry.countDocuments({ owner }),
   ]);
+  const totalRecords = byCategory.reduce((sum, c) => sum + c.count, 0);
 
   const days = Array.from({ length: 7 }, (_, i) => {
     const date = new Date(startOfWeek);

@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/ui/SubmitButton";
 import { Pencil, Plus } from "lucide-react";
 import { DateField } from "@/components/ui/DateField";
 import { ConfirmButton } from "@/components/ConfirmButton";
@@ -19,13 +20,14 @@ function RoleForm({ company, role, from, submit }: { company: string; role?: Rol
         <textarea name="details" rows={2} maxLength={5000} defaultValue={role?.details} placeholder="Promotion notes, responsibilities, salary change…" className="input mt-1" />
       </label>
       <div className="col-span-full">
-        <button className="btn">{role ? "Save changes" : (submit ?? "Add role")}</button>
+        <SubmitButton className="btn">{role ? "Save changes" : (submit ?? "Add role")}</SubmitButton>
       </div>
     </form>
   );
 }
 
-export function RoleHistory({ company }: { company: CompanyView }) {
+/** `shown` hides roles without renumbering them: dates and "Joined as" depend on the full list. */
+export function RoleHistory({ company, shown }: { company: CompanyView; shown: string[] }) {
   return (
     <section className="card">
       <h2 className="text-sm font-bold">Roles and promotions</h2>
@@ -33,7 +35,7 @@ export function RoleHistory({ company }: { company: CompanyView }) {
       {company.roles.length > 0 && (
         <ol className="mt-3">
           {company.roles.map((role, i) => (
-            <li key={role.id} className="relative border-l-2 border-line pb-4 pl-4 last:pb-1">
+            <li key={role.id} hidden={!shown.includes(role.id)} className="relative border-l-2 border-line pb-4 pl-4 last:pb-1">
               <span className={`absolute top-1.5 -left-[5px] h-2 w-2 rounded-full ${i === 0 ? "bg-lime" : "bg-muted"}`} />
               <div className="flex items-start gap-2">
                 <details key={`${role.title}\n${role.from}\n${role.details}`} className="min-w-0 flex-1">

@@ -4,6 +4,7 @@ import { Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { ConfirmButton } from "@/components/ConfirmButton";
+import { Spinner } from "@/components/ui/Spinner";
 import { removeFile } from "@/lib/drive-actions";
 
 export function UploadButton({ folder }: { folder: string }) {
@@ -35,7 +36,7 @@ export function UploadButton({ folder }: { folder: string }) {
     <>
       <input ref={input} type="file" multiple hidden aria-label="Choose files to upload" onChange={(e) => e.target.files?.length && upload(e.target.files)} />
       <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => input.current?.click()}>
-        <Upload size={15} /> {busy ? "Uploading…" : "Upload"}
+        {busy ? <Spinner size={15} /> : <Upload size={15} />} {busy ? "Uploading…" : "Upload"}
       </button>
       {error && (
         <p role="alert" className="w-full rounded-lg bg-tangerine/15 px-3 py-2 text-sm">

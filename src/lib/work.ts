@@ -58,34 +58,41 @@ export function rolePeriod(company: CompanyView, index: number) {
   return `${shortDate(from)} to ${until ? shortDate(until) : "present"}`;
 }
 
-/** Companies saved with a single `role` get it turned into the first entry of their history. */
-async function migrateRoles(owner: string) {
-  const old = await Company.find({ owner, role: { $nin: ["", null] } }).lean();
-  for (const c of old) {
-    await Company.updateOne(
-      { _id: c._id, owner, role: c.role },
-      { $push: { roles: { title: c.role, from: c.startDate ?? "" } }, $set: { role: "" } },
-    );
-  }
+type OldRole = { _id: unknown; role?: string | null; startDate?: string | null };
+
+/**
+ * Companies saved with a single `role` get it turned into the first entry of their history.
+ * Works from rows already read, so the usual visit costs no extra query. True if any changed.
+ */
+async function migrateRoles(owner: string, rows: OldRole[]) {
+  const old = rows.filter((c) => c.role);
+  await Promise.all(
+    old.map((c) =>
+      Company.updateOne({ _id: c._id, owner, role: c.role }, { $push: { roles: { title: c.role, from: c.startDate ?? "" } }, $set: { role: "" } }),
+    ),
+  );
+  return old.length > 0;
 }
 
 export async function getCompanies(owner: string, query = "") {
   await connectDb();
-  await migrateRoles(owner);
   const filter: Record<string, unknown> = { owner };
   if (query) {
     const match = { $regex: query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" };
-    filter.$or = ["name", "roles.title", "roles.details", "location", "details", "items.title", "items.details", "items.subItems.title", "items.subItems.details", ...WORK_FIELD_NAMES.map((n) => `items.fields.${n}`)].map((key) => ({ [key]: match }));
+    filter.$or = ["name", "role", "roles.title", "roles.details", "location", "details", "items.title", "items.details", "items.subItems.title", "items.subItems.details", ...WORK_FIELD_NAMES.map((n) => `items.fields.${n}`)].map((key) => ({ [key]: match }));
   }
-  const rows = await Company.find(filter).sort({ startDate: -1, createdAt: -1 }).limit(100).lean();
+  const read = () => Company.find(filter).sort({ startDate: -1, createdAt: -1 }).limit(100).lean();
+  let rows = await read();
+  if (await migrateRoles(owner, rows)) rows = await read();
   return rows.map(view);
 }
 
 export async function getCompany(owner: string, id: string) {
   if (!isValidObjectId(id)) return null;
   await connectDb();
-  await migrateRoles(owner);
-  const row = await Company.findOne({ _id: id, owner }).lean();
+  const read = () => Company.findOne({ _id: id, owner }).lean();
+  let row = await read();
+  if (row && (await migrateRoles(owner, [row]))) row = await read();
   return row ? view(row) : null;
 }
 

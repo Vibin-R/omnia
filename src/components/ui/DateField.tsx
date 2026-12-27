@@ -64,7 +64,7 @@ export function DateField({ label, name, defaultValue = "", required }: { label:
     e.preventDefault();
   }
 
-  const cell = "cursor-pointer rounded-lg hover:bg-canvas";
+  const cell = "cursor-pointer rounded-lg hover:bg-hover";
   const chosen = "bg-lime font-semibold text-white hover:bg-lime-deep";
 
   return (

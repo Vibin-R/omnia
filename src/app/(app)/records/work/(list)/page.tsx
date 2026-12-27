@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/ui/SubmitButton";
 import { ArrowLeft, ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { CompanyFields } from "@/components/CompanyFields";
@@ -6,9 +7,10 @@ import { requireUser } from "@/lib/session";
 import { getCompanies } from "@/lib/work";
 import { createCompany } from "@/lib/work-actions";
 
-export default async function WorkPage() {
+export default async function WorkPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const user = await requireUser();
-  const companies = await getCompanies(user.email);
+  const { q = "" } = await searchParams;
+  const companies = await getCompanies(user.email, q);
 
   return (
     <main className="space-y-3">
@@ -22,7 +24,7 @@ export default async function WorkPage() {
         </div>
       </div>
 
-      <details className="card group" open={companies.length === 0}>
+      <details className="card group" open={!q && companies.length === 0}>
         <summary className="flex cursor-pointer items-center justify-between text-sm font-semibold">
           Add a company
           <ChevronDown size={16} className="text-muted group-open:rotate-180" />
@@ -30,11 +32,12 @@ export default async function WorkPage() {
         <form action={createCompany} className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <CompanyFields />
           <div className="col-span-full flex justify-end">
-            <button className="btn">Save company</button>
+            <SubmitButton className="btn">Save company</SubmitButton>
           </div>
         </form>
       </details>
 
+      {q && companies.length === 0 && <p className="card text-sm text-muted">No companies match “{q}”.</p>}
       <CompanyList companies={companies} />
     </main>
   );

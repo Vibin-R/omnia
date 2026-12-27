@@ -2,6 +2,7 @@
 
 import { CircleAlert, Info, Trash2 } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { haptic } from "@/lib/haptics";
 
 export type DialogOptions = {
   title: string;
@@ -44,7 +45,10 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
 
   // showModal() gives focus trapping, Escape and an inert page behind.
   useEffect(() => {
-    if (request && !ref.current?.open) ref.current?.showModal();
+    if (request && !ref.current?.open) {
+      ref.current?.showModal();
+      if (request.tone === "danger") haptic("warning");
+    }
   }, [request]);
 
   const answer = (ok: boolean) => {

@@ -9,6 +9,8 @@
   --color-ink: #141414;
   --color-muted: #9a9ca3;
   --color-line: #ececee;
+  /* Under the pointer: tinted, so it stands apart from both the page and the cards. */
+  --color-hover: #eef3e7;
   --color-lime: #8cc63f;
   --color-lime-soft: #b5da5a;
   --color-lime-deep: #5f9e32;
@@ -27,6 +29,7 @@
   --color-ink: #ececee;
   --color-muted: #8b8e96;
   --color-line: #2a2c31;
+  --color-hover: #23261f;
   --color-lime-deep: #a6d24a;
 }
 
@@ -42,7 +45,7 @@ body {
     @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-ink px-3.5 py-2 text-sm font-semibold text-surface transition hover:bg-ink/80;
   }
   .btn-light {
-    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-canvas;
+    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-lime/40 hover:bg-hover;
   }
   .input {
     @apply w-full rounded-lg border border-line bg-surface px-3 py-2 text-base outline-none md:text-sm transition focus:border-lime focus:ring-2 focus:ring-lime/20;
@@ -100,6 +103,31 @@ body {
   }
 }
 
+/* Pressed state. The data-pressed attribute is set by components/Haptics.tsx. */
+@layer base {
+  a,
+  button,
+  summary,
+  label:has(> .check) {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+}
+[data-pressed] {
+  scale: 0.96;
+  filter: brightness(0.92);
+  transition-duration: 80ms !important;
+}
+/* Wide items move less, so every press travels about the same distance. */
+a.card[data-pressed],
+summary[data-pressed] {
+  scale: 0.975;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
 /* Everything eases between states. In the base layer so a utility class can still override it. */
 @layer base {
   html {
@@ -108,7 +136,7 @@ body {
   *,
   *::before,
   *::after {
-    transition-property: color, background-color, border-color, outline-color, box-shadow, opacity, transform, width, height;
+    transition-property: color, background-color, border-color, outline-color, box-shadow, opacity, transform, scale, filter, width, height;
     transition-duration: 220ms;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   }
@@ -142,4 +170,17 @@ main {
     transition-duration: 0s !important;
     animation: none !important;
   }
+}
+
+/* While another page is loading, only the tapped menu item stays lit. */
+.bottom-nav:has([data-pending]) a[aria-current]:not(:has([data-pending])) {
+  color: var(--color-muted);
+}
+.bottom-nav:has([data-pending]) a[aria-current]:not(:has([data-pending])) > span {
+  background: transparent;
+  color: inherit;
+}
+aside:has([data-pending]) a[aria-current]:not(:has([data-pending])) {
+  border-color: transparent;
+  background: transparent;
 }

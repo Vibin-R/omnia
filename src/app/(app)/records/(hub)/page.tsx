@@ -1,3 +1,4 @@
+import { PendingMark } from "@/components/ui/PendingMark";
 import { ArrowRight, Briefcase } from "lucide-react";
 import Link from "next/link";
 import { CompanyList } from "@/components/CompanyList";
@@ -37,7 +38,8 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
       <h1 className="text-xl font-bold">Records</h1>
       <ul className="grid grid-cols-2 gap-3 xl:grid-cols-3">
         <li>
-          <Link href="/records/work" className="card group flex h-full flex-col hover:-translate-y-0.5 hover:border-lime hover:shadow-md">
+          <Link href="/records/work" className="card group flex h-full flex-col hover:-translate-y-0.5 hover:border-lime hover:shadow-md has-data-pending:border-lime has-data-pending:bg-lime/5">
+            <PendingMark />
             <div className="flex items-start justify-between">
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-lime/15 text-lime-deep">
                 <Briefcase size={19} />
@@ -55,7 +57,8 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
           const count = s.categories.reduce((sum, c) => sum + (counts[c] ?? 0), 0);
           return (
             <li key={s.slug}>
-              <Link href={`/records/${s.slug}`} className="card group flex h-full flex-col hover:-translate-y-0.5 hover:border-lime hover:shadow-md">
+              <Link href={`/records/${s.slug}`} className="card group flex h-full flex-col hover:-translate-y-0.5 hover:border-lime hover:shadow-md has-data-pending:border-lime has-data-pending:bg-lime/5">
+            <PendingMark />
                 <div className="flex items-start justify-between">
                   <SectionIcon slug={s.slug} />
                   <ArrowRight size={16} className="text-muted group-hover:translate-x-1 group-hover:text-ink" />

@@ -114,14 +114,14 @@ export const listFolder = (token: string, id: string) => search(token, `'${quote
  * The chain of folders from the Omnia root down to `id`, or null when `id` is not inside it.
  * Every id from the browser goes through this, so nothing outside the root can be read.
  */
-export async function pathFromRoot(token: string, id: string, rootId: string): Promise<DriveFile[] | null> {
+export async function pathFromRoot(token: string, id: string, rootId: string, get: (id: string) => Promise<DriveFile> = (i) => getFile(token, i)): Promise<DriveFile[] | null> {
   if (!isDriveId(id)) return null;
   const chain: DriveFile[] = [];
   let next: string | undefined = id;
   for (let depth = 0; next && depth < 12; depth++) {
     let file: DriveFile;
     try {
-      file = await getFile(token, next);
+      file = await get(next);
     } catch (err) {
       if (err instanceof DriveError && err.status === 404) return null;
       throw err;
@@ -136,7 +136,10 @@ export async function pathFromRoot(token: string, id: string, rootId: string): P
 
 export async function searchInside(token: string, text: string, rootId: string) {
   const matches = await search(token, `name contains '${quote(text.slice(0, 80))}' and trashed = false`, 30);
-  const inside = await Promise.all(matches.map(async (f) => ((await pathFromRoot(token, f.id, rootId)) ? f : null)));
+  // The search already returned each match, and matches often share parents: fetch nothing twice.
+  const seen = new Map(matches.map((f) => [f.id, Promise.resolve(f)]));
+  const get = (id: string) => seen.get(id) ?? seen.set(id, getFile(token, id)).get(id)!;
+  const inside = await Promise.all(matches.map(async (f) => ((await pathFromRoot(token, f.id, rootId, get)) ? f : null)));
   return inside.filter((f): f is DriveFile => Boolean(f) && f!.id !== rootId);
 }
 

@@ -6,6 +6,7 @@ import { WeekChart } from "@/components/WeekChart";
 import { CATEGORY_COLORS } from "@/lib/constants";
 import { getDashboard } from "@/lib/data";
 import { formatDate, formatNumber } from "@/lib/format";
+import { matcher } from "@/lib/match";
 import { requireUser } from "@/lib/session";
 
 const ACTIVITY_ICON = { goal: Target, progress: TrendingUp, record: NotebookPen };
@@ -26,9 +27,14 @@ function Title({ title, hint, href, action }: { title: string; hint?: string; hr
   );
 }
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const user = await requireUser();
   const d = await getDashboard(user.email);
+  const { q = "" } = await searchParams;
+  const matches = matcher(q);
+  const tracked = d.goals.filter((g) => matches(g.title, g.category));
+  const expiring = d.expiring.filter((e) => matches(e.title));
+  const recent = d.recent.filter((a) => matches(a.title, a.detail));
   const stats = [
     { label: "Active goals", value: d.counts.active, dot: "bg-lime" },
     { label: "Completed", value: d.counts.completed, dot: "bg-sun" },
@@ -44,6 +50,11 @@ export default async function DashboardPage() {
   return (
     <main className="grid items-start gap-3 xl:grid-cols-[minmax(0,1fr)_300px]">
       <h1 className="sr-only">Dashboard</h1>
+      {q && (
+        <p className="col-span-full text-sm">
+          Goal tracker, expiring and recent activity are filtered by “{q}”.
+        </p>
+      )}
       <div className="min-w-0 space-y-3">
         <section className="card grid gap-5 md:grid-cols-[minmax(0,1fr)_170px]">
           <WeekChart days={d.days} total={d.updatesThisWeek} />
@@ -73,11 +84,11 @@ export default async function DashboardPage() {
           </section>
           <section className="card">
             <Title title="Expiring soon" hint="Next 90 days, and anything already expired" />
-            {d.expiring.length === 0 ? (
-              <p className="mt-3 text-sm text-muted">Nothing is expiring. Add an expiry date to a record to be reminded here.</p>
+            {expiring.length === 0 ? (
+              <p className="mt-3 text-sm text-muted">{q ? "No match." : "Nothing is expiring. Add an expiry date to a record to be reminded here."}</p>
             ) : (
               <ul className="mt-3 space-y-1.5">
-                {d.expiring.map((e) => (
+                {expiring.map((e) => (
                   <li key={e.id} className="flex items-center gap-2 text-sm">
                     <CalendarClock size={14} className="shrink-0 text-tangerine" />
                     <span className="min-w-0 flex-1 truncate">{e.title}</span>
@@ -123,7 +134,7 @@ export default async function DashboardPage() {
           <section className="card">
             <Title title="Goal tracker" href="/goals#new" action="+ Add goal" />
             <ul className="mt-3 space-y-3">
-              {d.goals.slice(0, 4).map((g) => (
+              {tracked.slice(0, 4).map((g) => (
                 <li key={g.id}>
                   <p className="mb-1 flex justify-between gap-2 text-xs">
                     <span className="truncate font-medium">{g.title}</span>
@@ -138,7 +149,7 @@ export default async function DashboardPage() {
                   </p>
                 </li>
               ))}
-              {d.goals.length === 0 && <li className="text-sm text-muted">Set your first goal to start tracking.</li>}
+              {tracked.length === 0 && <li className="text-sm text-muted">{q ? "No match." : "Set your first goal to start tracking."}</li>}
             </ul>
           </section>
         </div>
@@ -157,7 +168,7 @@ export default async function DashboardPage() {
           <div className="mt-3 grid grid-cols-4 gap-2">
             {actions.map(({ label, href, icon: Icon }) => (
               <Link key={label} href={href} className="group text-center text-[11px]">
-                <span className="mx-auto mb-1 grid h-11 w-full place-items-center rounded-lg border border-line transition group-hover:bg-canvas">
+                <span className="mx-auto mb-1 grid h-11 w-full place-items-center rounded-lg border border-line transition group-hover:border-lime/40 group-hover:bg-hover">
                   <Icon size={16} />
                 </span>
                 {label}
@@ -169,7 +180,7 @@ export default async function DashboardPage() {
         <section className="card">
           <Title title="Recent activity" />
           <ul className="mt-3 space-y-3">
-            {d.recent.map((a) => {
+            {recent.map((a) => {
               const Icon = ACTIVITY_ICON[a.type];
               return (
                 <li key={a.id} className="flex items-center gap-3">
@@ -184,7 +195,7 @@ export default async function DashboardPage() {
                 </li>
               );
             })}
-            {d.recent.length === 0 && <li className="text-sm text-muted">Nothing yet.</li>}
+            {recent.length === 0 && <li className="text-sm text-muted">{q ? "No match." : "Nothing yet."}</li>}
           </ul>
         </section>
       </div>

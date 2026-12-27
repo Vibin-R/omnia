@@ -76,7 +76,7 @@ export function SelectField({ label, name, options, defaultValue }: { label: str
               onPointerEnter={() => setActive(i)}
               onPointerDown={(e) => e.preventDefault()}
               onClick={() => pick(option)}
-              className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-sm ${i === active ? "bg-canvas" : ""} ${option === value ? "font-semibold" : "font-normal"}`}
+              className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-sm ${i === active ? "bg-hover" : ""} ${option === value ? "font-semibold" : "font-normal"}`}
             >
               {option}
               {option === value && <Check size={14} className="text-lime-deep" />}

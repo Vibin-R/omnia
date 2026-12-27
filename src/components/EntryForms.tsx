@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/ui/SubmitButton";
 import { Pencil, Plus } from "lucide-react";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { DateField } from "@/components/ui/DateField";
@@ -58,7 +59,7 @@ export function Editable({ entry, ids, section, children }: { entry: SubItem | I
         <form action={updateEntry} className="mt-3 space-y-2">
           <Hidden ids={ids} />
           <Fields section={section} entry={entry} />
-          <button className="btn">Save changes</button>
+          <SubmitButton className="btn">Save changes</SubmitButton>
         </form>
       </details>
       <form action={deleteEntry}>
@@ -86,7 +87,7 @@ export function AddEntry({ ids, label, section }: { ids: Ids; label: string; sec
       <form action={addEntry} className="mt-2 space-y-2">
         <Hidden ids={ids} />
         <Fields section={section} />
-        <button className="btn">{section ? section.add : "Add"}</button>
+        <SubmitButton className="btn">{section ? section.add : "Add"}</SubmitButton>
       </form>
     </details>
   );

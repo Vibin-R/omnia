@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { signIn } from "@/auth";
 import { createFolder, ensureRootFolder, getFile, isDriveId, pathFromRoot, serviceEmail, serviceToken, trashFile } from "@/lib/drive";
-import { getDriveAccount, saveFolderId, userToken } from "@/lib/drive-account";
+import { bumpListing, getDriveAccount, saveFolderId, userToken } from "@/lib/drive-account";
 import { requireUser } from "@/lib/session";
 
 export async function connectDrive() {
@@ -30,6 +30,7 @@ export async function setupFolder() {
   } catch (err) {
     error = err instanceof Error ? err.message : "Could not create the folder";
   }
+  await bumpListing(email);
   revalidatePath("/documents");
   redirect(error ? `/documents?error=${encodeURIComponent(error)}` : "/documents");
 }
@@ -40,19 +41,20 @@ async function inside(id: string) {
   const [account, token] = await Promise.all([getDriveAccount(email), userToken(email)]);
   if (!account?.folderId || !token) redirect("/documents");
   if (!(await pathFromRoot(await serviceToken(), id, account.folderId))) redirect("/documents");
-  return { token, rootId: account.folderId };
+  return { email, token, rootId: account.folderId };
 }
 
 export async function newFolder(form: FormData) {
   const parent = z.string().refine(isDriveId).parse(form.get("folder"));
   const name = z.string().trim().min(1).max(100).parse(form.get("name"));
-  const { token } = await inside(parent);
+  const { email, token } = await inside(parent);
   let error = "";
   try {
     await createFolder(token, name, parent);
   } catch {
     error = "Folders can only be added inside folders that Omnia created.";
   }
+  await bumpListing(email);
   revalidatePath("/documents");
   redirect(back(parent, error));
 }
@@ -60,7 +62,7 @@ export async function newFolder(form: FormData) {
 export async function removeFile(form: FormData) {
   const folder = z.string().refine(isDriveId).parse(form.get("folder"));
   const id = z.string().refine(isDriveId).parse(form.get("id"));
-  const { token, rootId } = await inside(id);
+  const { email, token, rootId } = await inside(id);
   let error = "";
   try {
     // Only files uploaded through Omnia, never the root folder itself.
@@ -70,6 +72,7 @@ export async function removeFile(form: FormData) {
   } catch {
     error = "Delete this one from Google Drive.";
   }
+  await bumpListing(email);
   revalidatePath("/documents");
   redirect(back(folder, error));
 }
