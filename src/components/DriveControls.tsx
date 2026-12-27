@@ -1,11 +1,12 @@
 "use client";
 
-import { Upload } from "lucide-react";
+import { FolderPlus, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
-import { ConfirmButton } from "@/components/ConfirmButton";
+import { useDialog } from "@/components/ui/Dialog";
 import { Spinner } from "@/components/ui/Spinner";
-import { removeFile } from "@/lib/drive-actions";
+import { newFolder } from "@/lib/drive-actions";
+import { setRenaming } from "@/lib/renaming";
 
 export function UploadButton({ folder }: { folder: string }) {
   const router = useRouter();
@@ -35,8 +36,8 @@ export function UploadButton({ folder }: { folder: string }) {
   return (
     <>
       <input ref={input} type="file" multiple hidden aria-label="Choose files to upload" onChange={(e) => e.target.files?.length && upload(e.target.files)} />
-      <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => input.current?.click()}>
-        {busy ? <Spinner size={15} /> : <Upload size={15} />} {busy ? "Uploading…" : "Upload"}
+      <button type="button" className="btn max-md:h-10 max-md:w-10 max-md:p-0" aria-label="Upload" title="Upload" disabled={Boolean(busy)} onClick={() => input.current?.click()}>
+        {busy ? <Spinner size={15} /> : <Upload size={15} />} <span className="max-md:hidden">{busy ? "Uploading…" : "Upload"}</span>
       </button>
       {error && (
         <p role="alert" className="w-full rounded-lg bg-tangerine/15 px-3 py-2 text-sm">
@@ -47,12 +48,20 @@ export function UploadButton({ folder }: { folder: string }) {
   );
 }
 
-export function DeleteButton({ id, folder, name }: { id: string; folder: string; name: string }) {
+export function NewFolderButton({ folder }: { folder: string }) {
+  const [busy, start] = useTransition();
+  const { alert } = useDialog();
+
+  const create = () =>
+    start(async () => {
+      const { id, error } = await newFolder(folder);
+      if (id) setRenaming(id);
+      else if (error) await alert({ title: "Could not add the folder", message: error, tone: "warning" });
+    });
+
   return (
-    <form action={removeFile}>
-      <input type="hidden" name="id" value={id} />
-      <input type="hidden" name="folder" value={folder} />
-      <ConfirmButton label={`Delete ${name}`} title={`Move "${name}" to the Drive bin?`} message="You can restore it from the bin in Google Drive." confirmLabel="Move to bin" />
-    </form>
+    <button type="button" className="btn-light py-2 text-sm max-md:h-10 max-md:w-10 max-md:p-0" aria-label="New folder" title="New folder" disabled={busy} aria-busy={busy} onClick={create}>
+      {busy ? <Spinner size={15} /> : <FolderPlus size={15} />} <span className="max-md:hidden">New folder</span>
+    </button>
   );
 }

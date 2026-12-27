@@ -8,8 +8,8 @@ export default function Loading() {
         <div className="mr-auto">
           <Title />
         </div>
-        <Bone className="h-9 w-36" />
-        <Bone className="h-9 w-24" />
+        <Bone className="h-10 w-10 md:h-9 md:w-32" />
+        <Bone className="h-10 w-10 md:h-9 md:w-24" />
       </div>
       <FileView heading={<Bone className="h-4 w-24" />}>
         <div className="card divide-y divide-line p-0 group-data-[view=grid]/files:grid group-data-[view=grid]/files:grid-cols-2 group-data-[view=grid]/files:gap-3 group-data-[view=grid]/files:divide-y-0 group-data-[view=grid]/files:border-0 group-data-[view=grid]/files:bg-transparent md:group-data-[view=grid]/files:grid-cols-3 xl:group-data-[view=grid]/files:grid-cols-5">

@@ -6,7 +6,6 @@ import { ChevronsLeft, ChevronsRight, FileText, LayoutGrid, LogOut, NotebookPen,
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { signOutAction } from "@/lib/actions";
 
 const LINKS = [
@@ -46,7 +45,6 @@ export function Sidebar() {
         })}
       </nav>
       <div className="mt-auto space-y-1">
-        <ThemeToggle labelClass={label} />
         <form action={signOutAction}>
           <SubmitButton title="Sign out" className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-ink/70 hover:bg-hover">
             <LogOut size={17} className="shrink-0" />
@@ -60,17 +58,16 @@ export function Sidebar() {
       </div>
     </aside>
 
-    {/* Phones get the main menu along the bottom, within thumb reach. */}
+    {/* Phones get the main menu as a floating bar of icons, within thumb reach. */}
     <nav aria-label="Main" className="bottom-nav md:hidden">
       {LINKS.map(({ href, label: text, icon: Icon }) => {
         const active = isActive(href);
         return (
-          <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`group flex min-w-0 flex-1 flex-col items-center gap-1 py-2 text-[10px] font-semibold has-data-pending:text-ink ${active ? "text-ink" : "text-muted"}`}>
+          <Link key={href} href={href} aria-label={text} aria-current={active ? "page" : undefined} className="group rounded-full text-white/60">
             <PendingMark />
-            <span className={`grid h-7 w-12 place-items-center rounded-full group-has-data-pending:bg-lime/20 group-has-data-pending:text-lime-deep ${active ? "bg-lime/20 text-lime-deep" : ""}`}>
-              <Icon size={19} />
+            <span className={`grid h-12 w-12 place-items-center rounded-full group-has-data-pending:bg-lime group-has-data-pending:text-[#141414] ${active ? "bg-lime text-[#141414]" : ""}`}>
+              <Icon size={20} />
             </span>
-            <span className="truncate">{text}</span>
           </Link>
         );
       })}

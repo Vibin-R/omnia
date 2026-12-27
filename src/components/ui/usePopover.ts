@@ -32,7 +32,7 @@ export function usePopover() {
     if (!open || !el || !anchor) return;
     const a = anchor.getBoundingClientRect();
     // The phone menu covers the bottom of the screen.
-    const floor = window.innerHeight - (window.innerWidth < 768 ? 64 : 0);
+    const floor = window.innerHeight - (window.innerWidth < 768 ? 84 : 0);
     const above = a.bottom + el.offsetHeight + 8 > floor && a.top > el.offsetHeight + 8;
     el.style.top = above ? "auto" : "calc(100% + 4px)";
     el.style.bottom = above ? "calc(100% + 4px)" : "auto";

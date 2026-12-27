@@ -184,6 +184,14 @@ export async function uploadFile(token: string, parentId: string, file: File) {
   await call(token, location, { method: "PUT", headers: { "Content-Type": type }, body: await file.arrayBuffer() });
 }
 
+export async function updateName(token: string, id: string, name: string) {
+  await call(token, `${API}/files/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name }),
+  });
+}
+
 export async function trashFile(token: string, id: string) {
   await call(token, `${API}/files/${encodeURIComponent(id)}`, {
     method: "PATCH",

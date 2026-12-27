@@ -59,7 +59,7 @@ function Box({ pathname }: { pathname: string }) {
         input.current?.blur(); // closes the phone keyboard
       }}
     >
-      <span className="absolute top-1/2 left-3 -translate-y-1/2 text-muted">{pending ? <Spinner size={15} /> : <Search size={15} />}</span>
+      <span className="absolute top-1/2 left-3 -translate-y-1/2 text-muted max-md:left-4">{pending ? <Spinner size={15} /> : <Search size={15} />}</span>
       <input
         ref={input}
         type="search"
@@ -68,7 +68,7 @@ function Box({ pathname }: { pathname: string }) {
         value={value}
         placeholder={label ?? "Search records"}
         aria-label={label ?? "Search records"}
-        className="input pl-9"
+        className="input pl-9 max-md:h-12 max-md:rounded-full max-md:border-transparent max-md:pl-11 max-md:shadow-sm"
         onChange={(e) => {
           const text = e.target.value;
           setValue(text);

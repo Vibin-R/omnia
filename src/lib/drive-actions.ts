@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { signIn } from "@/auth";
-import { createFolder, ensureRootFolder, getFile, isDriveId, pathFromRoot, serviceEmail, serviceToken, trashFile } from "@/lib/drive";
+import { createFolder, ensureRootFolder, getFile, isDriveId, pathFromRoot, serviceEmail, serviceToken, trashFile, updateName } from "@/lib/drive";
 import { bumpListing, getDriveAccount, saveFolderId, userToken } from "@/lib/drive-account";
 import { requireUser } from "@/lib/session";
 
@@ -44,19 +44,36 @@ async function inside(id: string) {
   return { email, token, rootId: account.folderId };
 }
 
-export async function newFolder(form: FormData) {
-  const parent = z.string().refine(isDriveId).parse(form.get("folder"));
-  const name = z.string().trim().min(1).max(100).parse(form.get("name"));
+/** Makes a folder called "New folder"; the page then opens its name for editing. */
+export async function newFolder(parentId: string): Promise<{ id?: string; error?: string }> {
+  const parent = z.string().refine(isDriveId).parse(parentId);
   const { email, token } = await inside(parent);
-  let error = "";
+  let result: { id?: string; error?: string };
   try {
-    await createFolder(token, name, parent);
+    result = { id: (await createFolder(token, "New folder", parent)).id };
   } catch {
-    error = "Folders can only be added inside folders that Omnia created.";
+    result = { error: "Folders can only be added inside folders that Omnia created." };
   }
   await bumpListing(email);
   revalidatePath("/documents");
-  redirect(back(parent, error));
+  return result;
+}
+
+export async function renameFile(fileId: string, newName: string): Promise<{ error?: string }> {
+  const id = z.string().refine(isDriveId).parse(fileId);
+  const name = z.string().trim().min(1).max(100).parse(newName);
+  const { email, token, rootId } = await inside(id);
+  if (id === rootId) return { error: "The Omnia folder keeps its name." };
+  let error: string | undefined;
+  try {
+    // Google only allows this for what Omnia created (the drive.file permission).
+    await updateName(token, id, name);
+  } catch {
+    error = "Omnia can only rename what it created. Rename this one in Google Drive.";
+  }
+  await bumpListing(email);
+  revalidatePath("/documents");
+  return { error };
 }
 
 export async function removeFile(form: FormData) {

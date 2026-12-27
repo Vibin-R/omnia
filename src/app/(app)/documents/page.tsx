@@ -1,13 +1,13 @@
 import { SubmitButton } from "@/components/ui/SubmitButton";
-import { ChevronRight, Download, ExternalLink, File, FileText, Folder, FolderPlus, Image as ImageIcon } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { cookies } from "next/headers";
 import Link from "next/link";
-import { PendingMark } from "@/components/ui/PendingMark";
-import { DeleteButton, UploadButton } from "@/components/DriveControls";
+import { NewFolderButton, UploadButton } from "@/components/DriveControls";
+import { FileItem } from "@/components/FileItem";
 import { FileView } from "@/components/FileView";
 import { type DriveFile, FOLDER_TYPE, hasServiceAccount, isDriveId, listFolder, pathFromRoot, searchInside, serviceToken } from "@/lib/drive";
 import { cachedListing } from "@/lib/drive-cache";
-import { connectDrive, newFolder, setupFolder } from "@/lib/drive-actions";
+import { connectDrive, setupFolder } from "@/lib/drive-actions";
 import { getDriveAccount } from "@/lib/drive-account";
 import { formatDate } from "@/lib/format";
 import { requireUser } from "@/lib/session";
@@ -41,29 +41,6 @@ function Step({ title, text, action, label, error }: { title: string; text: stri
         )}
       </div>
     </main>
-  );
-}
-
-/** Folders open inside the app; files open in a new tab. */
-function Open({ href, isFolder, children }: { href: string; isFolder: boolean; children: React.ReactNode }) {
-  return isFolder ? (
-    <Link href={href} className="flex min-w-0 flex-1 items-center gap-3 has-data-pending:animate-pulse group-data-[view=grid]/files:flex-col group-data-[view=grid]/files:items-stretch group-data-[view=grid]/files:gap-2">
-      <PendingMark />
-      {children}
-    </Link>
-  ) : (
-    <a href={href} target="_blank" rel="noreferrer" className="flex min-w-0 flex-1 items-center gap-3 group-data-[view=grid]/files:flex-col group-data-[view=grid]/files:items-stretch group-data-[view=grid]/files:gap-2">
-      {children}
-    </a>
-  );
-}
-
-function FileIcon({ type }: { type: string }) {
-  const Icon = type === FOLDER_TYPE ? Folder : type.startsWith("image/") ? ImageIcon : type.includes("pdf") || type.includes("document") ? FileText : File;
-  return (
-    <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg group-data-[view=grid]/files:h-20 group-data-[view=grid]/files:w-full group-data-[view=grid]/files:[&>svg]:size-7 ${type === FOLDER_TYPE ? "bg-lime/15 text-lime-deep" : "bg-canvas"}`}>
-      <Icon size={17} />
-    </span>
   );
 }
 
@@ -120,17 +97,17 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
   const current = path.at(-1)!.id;
   const folderHref = (i: number) => (i === 0 ? "/documents" : `/documents?folder=${path[i].id}`);
 
+  const Up = ({ to, className }: { to: number; className: string }) => (
+    <Link href={folderHref(to)} aria-label={`Up to ${path[to].name}`} title={path[to].name} className={`shrink-0 px-1 text-muted hover:text-ink ${className}`}>
+      ..
+    </Link>
+  );
+
   return (
     <main className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="mr-auto text-xl font-bold">Documents</h1>
-        <form action={newFolder} className="flex gap-1.5">
-          <input type="hidden" name="folder" value={current} />
-          <input name="name" required maxLength={100} placeholder="New folder" aria-label="New folder name" className="input w-36" />
-          <SubmitButton className="btn-light" aria-label="Create folder">
-            <FolderPlus size={15} />
-          </SubmitButton>
-        </form>
+        {!q && <NewFolderButton folder={current} />}
         <UploadButton folder={current} />
       </div>
 
@@ -139,10 +116,10 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
       <FileView
         initial={view}
         heading={
-          <nav aria-label="Folder path" className="flex flex-wrap items-center gap-1 text-sm">
+          <nav aria-label="Folder path" className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden text-sm whitespace-nowrap">
             {q ? (
               <>
-                <span>
+                <span className="truncate">
                   {files.length} result{files.length === 1 ? "" : "s"} for “{q}”.
                 </span>
                 <Link href={folder ? `/documents?folder=${folder}` : "/documents"} className="font-semibold underline">
@@ -151,18 +128,16 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
               </>
             ) : (
               <>
-                {/* Only the three nearest folders are named; ".." opens the one above them. */}
-                {path.length > 3 && (
-                  <Link href={folderHref(path.length - 4)} aria-label={`Up to ${path.at(-4)!.name}`} title={path.at(-4)!.name} className="px-1 text-muted hover:text-ink">
-                    ..
-                  </Link>
-                )}
+                {/* The nearest folders are named, three at most (two on a phone, to stay on one line). ".." opens the one above them. */}
+                {path.length > 3 && <Up to={path.length - 4} className="max-md:hidden" />}
+                {path.length > 2 && <Up to={path.length - 3} className="md:hidden" />}
                 {path.slice(-3).map((p, i) => {
                   const index = Math.max(0, path.length - 3) + i;
+                  const last = index === path.length - 1;
                   return (
-                    <span key={p.id} className="flex min-w-0 items-center gap-1">
+                    <span key={p.id} className={`flex items-center gap-1 ${last ? "min-w-0" : "shrink-0"} ${index === path.length - 3 ? "max-md:hidden" : ""}`}>
                       {index > 0 && <ChevronRight size={14} className="shrink-0 text-muted" />}
-                      <Link href={folderHref(index)} title={p.name} className={`max-w-40 truncate ${index === path.length - 1 ? "font-semibold" : "text-muted hover:text-ink"}`}>
+                      <Link href={folderHref(index)} title={p.name} className={`truncate ${last ? "min-w-0 font-semibold" : "max-w-24 text-muted hover:text-ink md:max-w-40"}`}>
                         {p.name}
                       </Link>
                     </span>
@@ -177,32 +152,18 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
           {files.length === 0 && <li className="p-4 text-sm text-muted group-data-[view=grid]/files:col-span-full group-data-[view=grid]/files:rounded-2xl group-data-[view=grid]/files:border group-data-[view=grid]/files:border-line group-data-[view=grid]/files:bg-surface">{q ? "No files match." : "This folder is empty. Upload a file, or add one in Google Drive."}</li>}
           {files.map((f) => {
             const isFolder = f.mimeType === FOLDER_TYPE;
-            const href = isFolder ? `/documents?folder=${f.id}` : `/api/drive/file/${f.id}`;
             return (
-              <li key={f.id} className="flex items-center gap-3 px-4 py-2.5 hover:bg-hover group-data-[view=grid]/files:min-w-0 group-data-[view=grid]/files:flex-col group-data-[view=grid]/files:items-stretch group-data-[view=grid]/files:rounded-2xl group-data-[view=grid]/files:border group-data-[view=grid]/files:border-line group-data-[view=grid]/files:bg-surface group-data-[view=grid]/files:p-3 group-data-[view=grid]/files:hover:border-lime group-data-[view=grid]/files:hover:bg-hover">
-                <Open href={href} isFolder={isFolder}>
-                  <FileIcon type={f.mimeType} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold">{f.name}</span>
-                    <span className="block text-[11px] text-muted">
-                      {[isFolder ? "Folder" : size(f.size), f.modifiedTime && formatDate(new Date(f.modifiedTime))].filter(Boolean).join(" · ")}
-                    </span>
-                  </span>
-                </Open>
-                <div className="flex shrink-0 items-center gap-3 group-data-[view=grid]/files:justify-end group-data-[view=grid]/files:gap-1.5 empty:hidden">
-                  {!isFolder && (
-                    <a href={`${href}?download`} aria-label={`Download ${f.name}`} title="Download" className="btn-light">
-                      <Download size={14} />
-                    </a>
-                  )}
-                  {f.webViewLink && (
-                    <a href={f.webViewLink} target="_blank" rel="noreferrer" aria-label={`Open ${f.name} in Drive`} title="Open in Drive" className="btn-light">
-                      <ExternalLink size={14} />
-                    </a>
-                  )}
-                  {f.properties?.omnia === "1" && <DeleteButton id={f.id} folder={current} name={f.name} />}
-                </div>
-              </li>
+              <FileItem
+                key={f.id}
+                id={f.id}
+                name={f.name}
+                type={f.mimeType}
+                isFolder={isFolder}
+                meta={[isFolder ? "Folder" : size(f.size), f.modifiedTime && formatDate(new Date(f.modifiedTime))].filter(Boolean).join(" · ")}
+                driveLink={f.webViewLink}
+                deletable={f.properties?.omnia === "1"}
+                folder={current}
+              />
             );
           })}
         </ul>
